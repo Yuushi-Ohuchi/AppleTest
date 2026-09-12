@@ -1,0 +1,46 @@
+$root = "C:\星落\開発環境\LetUsMakeAMod\src\test"
+$output = "C:\星落\開発環境\LetUsMakeAMod\AllTestSource.txt"
+
+$extensions = @(
+    ".java",
+    ".json",
+    ".toml",
+    ".properties",
+    ".mcmeta",
+    ".gradle",
+    ".xml",
+    ".txt"
+)
+
+$files = Get-ChildItem -LiteralPath $root -Recurse -File |
+    Where-Object {
+        $extensions -contains $_.Extension.ToLowerInvariant()
+    } |
+    Sort-Object FullName
+
+$content = foreach ($file in $files) {
+    $relativePath = $file.FullName.Substring($root.Length).TrimStart('\')
+
+    ""
+    "================================================================================"
+    "FILE: $relativePath"
+    "================================================================================"
+    ""
+
+    try {
+        Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
+    }
+    catch {
+        "[READ ERROR] $($_.Exception.Message)"
+    }
+
+    ""
+}
+
+$content | Set-Content -LiteralPath $output -Encoding UTF8
+
+Write-Host ""
+Write-Host "書き出し完了"
+Write-Host "出力先: $output"
+Write-Host "対象ファイル数: $($files.Count)"
+Write-Host "出力サイズ: $((Get-Item -LiteralPath $output).Length) bytes"
